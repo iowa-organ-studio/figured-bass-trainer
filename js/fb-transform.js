@@ -421,10 +421,15 @@ export function transformKrnFiguredBass({
         const hasSlash =
             /[\/|\\]/.test(activeFigure);
 
-        const isHistoricFlatFive =
-            (fbMode === 'historic' && activeFigure === '5-');
+        // Historic ♭5 / ♭7 ("5-", "7-") denote interval quality (diminished
+        // 5th / 7th), so they are transposition-invariant. Pass through any
+        // figure made only of plain numerals plus 5- / 7-, e.g. "7- 5-", "7-".
+        const isHistoricFlat57 =
+            fbMode === 'historic' &&
+            /[57]-/.test(activeFigure) &&
+            /^[\d\s]+$/.test(activeFigure.replace(/([57])-/g, '$1'));
 
-        if (isNumericOnly || hasSlash || isHistoricFlatFive) {
+        if (isNumericOnly || hasSlash || isHistoricFlat57) {
 
             fields[1] = activeFigure;
 
