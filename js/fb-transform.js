@@ -1,3 +1,16 @@
+// ============================================================
+// fb-transform.js — MOST UP-TO-DATE VERSION (2027-01-01)
+// This is the canonical copy. When updating other apps that
+// use this transformer, copy this file over.
+//
+// Changes in this version:
+//  - Historic 5- / 7- figures (e.g. "7- 5-") pass through
+//    transposition unchanged.
+//  - buildNewFigure: fixed accidental index misalignment when a
+//    bare numeral precedes an accidental-bearing one (e.g. "9 4-"
+//    was wrongly getting the 9's accidental).
+// ============================================================
+
 export let FB_MODE = 'historic';
 
 export function setFbMode(mode) {
@@ -238,7 +251,10 @@ export function buildNewFigure(original, newNotes) {
 
     // Replace digit+attached_accidental pairs
     let result = original.replace(/(\d+)(--|##|#|-|n)?/g, (_, num, acc) => {
-        const newAcc = acc != null ? (accs[explicitIndex++] || 'n') : '';
+        // accs is aligned with every numeral (see parseFigurePairs), so the
+        // index must advance even for numerals without an attached accidental.
+        const i = explicitIndex++;
+        const newAcc = acc != null ? (accs[i] || 'n') : '';
         return num + newAcc;
     });
 
